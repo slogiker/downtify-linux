@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { mediaUrl } from "./platform";
 
 export interface Settings {
   server_url: string;
@@ -186,11 +187,8 @@ export const playerApi = {
   setStreamQuality: (quality: string) => invoke<Settings>("set_stream_quality", { quality }),
 };
 
-/** The custom `media` scheme as WebView2 on Windows exposes it. */
-const MEDIA_ORIGIN = "http://media.localhost";
-
-export const localTrackUrl = (id: string) => `${MEDIA_ORIGIN}/track/${id}`;
-export const coverUrl = (id: string, size: 150 | 300 | 600 = 300) => `${MEDIA_ORIGIN}/cover/${id}?size=${size}`;
+export const localTrackUrl = (id: string) => mediaUrl(`track/${id}`);
+export const coverUrl = (id: string, size: 150 | 300 | 600 = 300) => mediaUrl(`cover/${id}?size=${size}`);
 
 export const homeApi = {
   recordPlay: (trackId: string) => invoke<void>("record_play", { trackId }),
@@ -198,7 +196,7 @@ export const homeApi = {
   recentAlbums: (limit = 12) => invoke<Album[]>("recent_albums", { limit }),
 };
 
-export const playlistCoverUrl = (cover: string) => `${MEDIA_ORIGIN}/playlist-cover?file=${encodeURIComponent(cover)}`;
+export const playlistCoverUrl = (cover: string) => mediaUrl(`playlist-cover?file=${encodeURIComponent(cover)}`);
 
 // ── Playlist editing (browser-style session) ────────────────────────────
 
@@ -288,7 +286,7 @@ export function artistInfo(name: string, seed: boolean): Promise<ArtistInfo | nu
 }
 
 export const artistPhotoUrl = (path: string, version?: number | null) =>
-  `${MEDIA_ORIGIN}/artist-art?path=${encodeURIComponent(path)}&v=${version ?? 0}`;
+  mediaUrl(`artist-art?path=${encodeURIComponent(path)}&v=${version ?? 0}`);
 
 /** The artist the server files a song's profile under: the album artist,
  *  else the first credited artist. */

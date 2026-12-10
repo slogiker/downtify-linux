@@ -19,6 +19,7 @@ import { ThemeToggle, setMiniActive, useLayout } from "./layout";
 import { WindowControls } from "./components/WindowControls";
 import { ChevronLeftIcon, ChevronRightIcon } from "./components/Icons";
 import { MiniPlayer } from "./components/MiniPlayer";
+import { isLinux } from "./platform";
 
 const LIST_SECTIONS = new Set(["tracks", "albums", "playlists", "search"]);
 
@@ -340,7 +341,7 @@ export default function App() {
   }
 
   return (
-    <div className={`shell ${layout.sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+    <div className={`shell${isLinux ? " linux-modern" : ""}${layout.sidebarCollapsed ? " sidebar-collapsed" : ""}`}>
       <header className="topbar" data-tauri-drag-region onDoubleClick={(e) => {
         const el = e.target as HTMLElement;
         if (el.closest("button, input, .searchbox")) return;
