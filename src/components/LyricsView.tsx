@@ -154,21 +154,21 @@ function AboutPanel({ t }: { t: Track }) {
   );
 }
 
-function SyncedLines({ lyrics, onSeek }: { lyrics: SongLyrics; onSeek: (t: number) => void }) {
+export function SyncedLines({ lyrics, onSeek, offset = 0 }: { lyrics: SongLyrics; onSeek: (t: number) => void; offset?: number }) {
   const { position } = usePlayerProgress();
   const box = useRef<HTMLDivElement>(null);
   // After the user scrolls by hand, leave the scroll alone for a few seconds.
   const handScrolled = useRef(0);
   let active = -1;
   for (let i = 0; i < lyrics.lines.length; i++) {
-    if (lyrics.lines[i].time <= position + 0.2) active = i;
+    if (lyrics.lines[i].time + offset <= position + 0.2) active = i;
     else break;
   }
 
   useEffect(() => {
     if (Date.now() - handScrolled.current < 4000) return;
     const el = box.current?.querySelector<HTMLElement>(`[data-i="${Math.max(active, 0)}"]`);
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [active]);
 
   return (
@@ -183,9 +183,17 @@ function SyncedLines({ lyrics, onSeek }: { lyrics: SongLyrics; onSeek: (t: numbe
           key={i}
           data-i={i}
           className={i === active ? "on" : i < active ? "past" : ""}
+          role="button"
+          tabIndex={0}
           onClick={() => {
             handScrolled.current = 0;
-            onSeek(l.time);
+            onSeek(l.time + offset);
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.click();
           }}
           title="Jump here"
         >

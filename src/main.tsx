@@ -7,6 +7,7 @@ import "./themes.css";
 import "./mix.css";
 import "./mini-readable.css";
 import "./modern-linux.css";
+import "./now-playing.css";
 
 // No browser right-click menu (Back, Refresh, Print, Inspect…) anywhere in
 // the app. Text boxes get the app's own Cut / Copy / Paste menu (TextMenu).

@@ -166,6 +166,7 @@ export default function App() {
   // Keyboard shortcuts.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (document.querySelector(".np-dialog[open]")) return;
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
       if (e.ctrlKey && (e.key.toLowerCase() === "f" || e.key.toLowerCase() === "k")) {

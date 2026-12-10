@@ -36,7 +36,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - run: pnpm install --frozen-lockfile
-      - run: node --test tests/platform.test.mjs
+      - run: node --test tests/*.test.mjs
       - name: Build the x86-64 Debian package
         run: pnpm tauri build --ci --bundles deb -- --locked
       - name: Verify package architecture and hash

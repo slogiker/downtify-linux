@@ -11,12 +11,16 @@ import { navBus } from "../navBus";
 import { startDrag, trackMenu } from "../views/Library";
 import { useEffect, useState as useState2 } from "react";
 import { api, PlaylistSummary, playlistsApi } from "../api";
+import { isLinux } from "../platform";
+import { NowPlaying } from "./NowPlaying";
 
 export function PlayerBar({ online, onReveal, onMini }: { online: boolean; onReveal: () => void; onMini: () => void }) {
   const p = { ...usePlayer(), ...usePlayerProgress() };
   const { player, current } = p;
   const [likeBusy, setLikeBusy] = useState(false);
   const [coverOk, setCoverOk] = useState(true);
+  useEffect(() => setCoverOk(true), [current?.id]);
+  const [dialog, setDialog] = useState<"player" | "timer" | null>(null);
   const ctx = useContextMenu();
   const [playlists, setPlaylists] = useState2<PlaylistSummary[]>([]);
   useEffect(() => {
@@ -70,6 +74,7 @@ export function PlayerBar({ online, onReveal, onMini }: { online: boolean; onRev
 
   return (
     <footer className="playerbar">
+      {dialog && <NowPlaying mode={dialog} onClose={() => setDialog(null)} />}
       {ctx.menu}
       <div
         className="pb-track"
@@ -79,7 +84,13 @@ export function PlayerBar({ online, onReveal, onMini }: { online: boolean; onRev
         onContextMenu={(e) => current && ctx.open(e, trackMenu([current], env, { playFirst: () => player.play(), addToPlaylist }))}>
         {current ? (
           <>
-            {coverOk && current.has_cover ? (
+            {isLinux ? (
+              <button className="np-open" onClick={() => setDialog("player")} title="Now Playing" aria-label="Open Now Playing">
+                {(current.has_cover || current.online?.cover) && coverOk ? (
+                  <img className="pb-art" src={artFor(current, 150)} alt="" onError={() => setCoverOk(false)} />
+                ) : <span className="pb-art placeholder" aria-hidden="true">♫</span>}
+              </button>
+            ) : coverOk && current.has_cover ? (
               <img className="pb-art" src={artFor(current, 150)} alt="" onError={() => setCoverOk(false)} key={current.id} />
             ) : (
               <div className="pb-art placeholder">♫</div>
@@ -213,6 +224,9 @@ export function PlayerBar({ online, onReveal, onMini }: { online: boolean; onRev
       </div>
 
       <div className="pb-right">
+        {isLinux && <button className={`icon k-util${p.sleepDeadline ? " on" : ""}`} onClick={() => setDialog("timer")} aria-label={p.sleepDeadline ? "Sleep timer active" : "Sleep timer"} title="Sleep timer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5" strokeLinecap="round"/></svg>
+        </button>}
         <button className="icon k-util" onClick={() => player.toggleMute()} title={p.muted ? "Unmute" : "Mute"}>
           <VolumeIcon muted={p.muted || p.volume === 0} />
         </button>
