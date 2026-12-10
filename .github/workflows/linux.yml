@@ -2,6 +2,8 @@ name: Linux desktop
 
 on:
   workflow_dispatch:
+  push:
+    branches: [linux]
   pull_request:
     paths:
       - '.github/workflows/linux.yml'
@@ -37,6 +39,13 @@ jobs:
           rustup default stable
       - run: pnpm install --frozen-lockfile
       - run: node --test tests/*.test.mjs
+      - run: pnpm build
+      - name: Smoke-test the player interface
+        run: |
+          python3 -m venv "$RUNNER_TEMP/player-test"
+          "$RUNNER_TEMP/player-test/bin/python" -m pip install playwright==1.51.0
+          "$RUNNER_TEMP/player-test/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/player-test/bin/python" tests/player-preview.py
       - name: Build the x86-64 Debian package
         run: pnpm tauri build --ci --bundles deb -- --locked
       - name: Verify package architecture and hash
@@ -44,6 +53,11 @@ jobs:
           cd src-tauri/target/release/bundle/deb
           test "$(dpkg-deb -f ./*.deb Architecture)" = amd64
           sha256sum ./*.deb > SHA256SUMS
+      - name: Smoke-test native startup, pairing, and keyring persistence
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool dbus-x11 gnome-keyring
+          dpkg-deb -x src-tauri/target/release/bundle/deb/*.deb "$RUNNER_TEMP/native-smoke"
+          xvfb-run -a dbus-run-session -- sh tests/smoke-linux.sh "$RUNNER_TEMP/native-smoke/usr/bin/downtify-desktop"
       - uses: actions/upload-artifact@v4
         with:
           name: downtify-linux-amd64

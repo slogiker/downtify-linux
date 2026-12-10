@@ -1,8 +1,8 @@
 [package]
 name = "downtify-desktop"
-version = "0.5.3"
+version = "0.6.0"
 edition = "2021"
-description = "Windows client for a Downtify server with an offline local library"
+description = "Desktop client for a Downtify server with an offline local library"
 
 [lib]
 name = "downtify_desktop_lib"

@@ -1,6 +1,10 @@
 # Downtify for Linux
 
-This is an unofficial Linux fork of [Downtify for Windows](https://github.com/mrcool5556/downtify-windows), under the original AGPL-3.0 license. It pairs with an existing Downtify server and adds a black-and-green full-window layout, native Linux packaging, and Linux keyring support. See [Linux installation, pairing, and build instructions](docs/linux.md). The original Windows project overview is preserved below.
+Downtify for Linux is a desktop client for a self-hosted Downtify server. It includes a black-and-green library, offline listening, a Linux keyring, and an expanded Now Playing view with synced lyrics, Up next, and a sleep timer.
+
+**[Downloads](https://github.com/slogiker/downtify-linux/releases)** · **[Install and build](docs/linux.md)** · **[Player guide](docs/player-parity.md)**
+
+This community-maintained port is based on [Downtify for Windows](https://github.com/mrcool5556/downtify-windows) and retains its AGPL-3.0 license. It is not an upstream Downtify release. The original Windows project overview is preserved below.
 
 ## Upstream overview
 
