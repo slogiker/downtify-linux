@@ -9,9 +9,11 @@ mkdir -m 700 "$HOME" "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XD
 app_pid=
 server_pid=
 cleanup() {
-    [ -z "$app_pid" ] || kill "$app_pid" 2>/dev/null || true
+    [ -z "$app_pid" ] || { kill "$app_pid" 2>/dev/null || true; wait "$app_pid" 2>/dev/null || true; }
     [ -z "$server_pid" ] || kill "$server_pid" 2>/dev/null || true
-    rm -rf -- "$base"
+    # The webview keeps writing its shader cache for a moment after exit.
+    for _ in 1 2 3 4 5; do rm -rf -- "$base" 2>/dev/null && break; sleep 1; done
+    true
 }
 trap cleanup EXIT
 trap 'cat "$base/server.log" "$base/app.log" >&2' HUP INT TERM

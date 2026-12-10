@@ -4,7 +4,7 @@ Linux preview based on the `mrcool5556/downtify-windows` desktop client (base `4
 
 ## Install and pair
 
-On Debian-family systems, install the single `.deb` built for your architecture. For the `0.5.3-1modern2` Intel/AMD build, run `sudo apt install ./Downtify_0.5.3-1modern2_amd64.deb` from its download folder. Include `./` so APT reads the local file. Launch Downtify from the app menu, enter your server URL, select **Check**, then enter the one-time code from the server’s **Settings → Apps → Pair a phone**. Linux stores credentials in the system Secret Service. If pairing reports a keyring error, unlock or enable that service in your desktop session before requesting a new code. Uninstall with `sudo apt remove downtify`; this does not remove your library or app data.
+On Debian-family systems, download the `amd64` package from [GitHub Releases](https://github.com/slogiker/downtify-linux/releases). Run `sudo apt install ./downtify_0.6.0_amd64.deb` from its download folder. Include `./` so APT reads the local file. The package name and app ID are unchanged, so the new version upgrades the Linux previews in place. Launch Downtify from the app menu, enter your server URL, select **Check**, then enter the one-time code from the server’s **Settings → Apps → Pair a phone**. Linux stores credentials in the system Secret Service. If pairing reports a keyring error, unlock or enable that service in your desktop session before requesting a new code. Uninstall with `sudo apt remove downtify`; this does not remove your library or app data.
 
 ## Build and test
 
@@ -12,7 +12,7 @@ Use an environment with Rust stable, Node 24+, pnpm 10, and `libwebkit2gtk-4.1-d
 
 ```sh
 pnpm install --frozen-lockfile
-node --test tests/platform.test.mjs
+node --test tests/*.test.mjs
 pnpm tauri build --ci --bundles deb -- --locked
 ```
 

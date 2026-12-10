@@ -1,0 +1,32 @@
+.linux-modern .np-open { flex: 0 0 auto; padding: 0; border: 0; background: none; line-height: 0; border-radius: 7px; }
+.np-dialog { box-sizing: border-box; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 16px; }
+.np-dialog::backdrop { background: #000a; }
+.np-dialog.np-player { inset: 56px 0 0; margin: 0; width: 100%; max-width: none; height: calc(100% - 56px); max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 0; isolation: isolate; }
+.np-dialog.np-timer { width: min(440px, calc(100vw - 32px)); padding: 20px; }
+.np-header { position: relative; z-index: 1; display: flex; padding: 16px 24px; align-items: center; justify-content: space-between; gap: 12px; }
+.np-header h2 { font-size: 15px; margin: 0; text-transform: uppercase; letter-spacing: .12em; }
+.np-timer .np-header { padding: 0; }
+.np-backdrop { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; filter: blur(56px); opacity: .20; transform: scale(1.2); pointer-events: none; }
+.np-stage { height: calc(100% - 64px); overflow: auto; box-sizing: border-box; display: grid; grid-template-columns: minmax(210px, .75fr) minmax(240px, 1fr); align-items: start; gap: clamp(22px, 5vw, 72px); padding: 14px clamp(24px, 7vw, 110px) 25px; }
+.np-track { min-width: 0; }
+.np-cover { display: block; width: min(100%, 38vh, 360px); aspect-ratio: 1; object-fit: cover; border-radius: 15px; box-shadow: 0 14px 30px #0005; }
+.np-cover-empty { display: grid; place-items: center; background: var(--bg-3); font-size: 40px; }
+.np-track h3 { font-size: clamp(24px, 3vw, 42px); letter-spacing: -.045em; overflow-wrap: anywhere; margin: 14px 0 3px; }
+.np-track p { color: var(--fg-2); margin: 0; }
+.np-transport, .np-timers, .np-offset, .np-lyric-toolbar { display: flex; align-items: center; gap: 8px; }
+.np-transport { margin: 10px 0 8px; }
+.np-transport button.big { background: var(--accent); color: var(--on-accent); }
+.np-timers { flex-wrap: wrap; }
+.np-offset { margin-bottom: 8px; }
+.np-lyric-toolbar { justify-content: space-between; }
+.np-lyric-toolbar button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.np-lyrics { display: flex; flex-direction: column; min-width: 0; max-height: max(320px, calc(100vh - 164px)); }
+.np-lyrics .lyrics-lines { padding: 0 6px; }
+.np-up-next { overflow: auto; margin: 10px 0 0; padding: 0; list-style: none; }
+.np-up-next button { width: 100%; text-align: left; display: flex; flex-direction: column; padding: 9px 10px; margin-bottom: 4px; }
+.np-up-next span { color: var(--fg-2); }
+.np-lyrics .lyrics-lines p { font-size: clamp(18px, 2.4vw, 32px); line-height: 1.22; padding: 9px 0; overflow-wrap: anywhere; }
+.np-lyrics .lyrics-lines p.on { color: var(--accent); }
+.np-karaoke { grid-template-columns: minmax(160px, .45fr) minmax(260px, 1fr); gap: 24px; }
+.np-karaoke .lyrics-lines p { font-size: clamp(23px, 3.6vw, 53px); }
+@media (max-width: 950px) { .linux-modern .pb-right { gap: 3px; } .linux-modern .pb-right .pb-volume { width: 46px; } }

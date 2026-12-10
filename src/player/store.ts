@@ -6,6 +6,7 @@ import { listen } from "@tauri-apps/api/event";
 import { Track, api, homeApi, localTrackUrl, playerApi } from "../api";
 import { onlineSource } from "../discover";
 import { invoke } from "@tauri-apps/api/core";
+import { createSleepTimer, SleepMinutes } from "./sleepTimer";
 
 export type Repeat = "off" | "all" | "one";
 
@@ -40,6 +41,7 @@ export interface PlayerSnapshot {
   repeat: Repeat;
   error: string;
   queueOpen: boolean;
+  sleepDeadline: number | null;
   /** The lyrics page is showing over the song list. */
   lyricsOpen: boolean;
   /** Which tab of the side panel is showing. */
@@ -90,6 +92,7 @@ class PlayerStore {
     repeat: "off",
     error: "",
     queueOpen: false,
+    sleepDeadline: null,
     lyricsOpen: false,
     panelTab: "queue",
     radio: false,
@@ -102,6 +105,9 @@ class PlayerStore {
   private saveTimer: number | undefined;
   private nowPlayingTimer: number | undefined;
   private loadToken = 0;
+  private pauseGeneration = 0;
+  private sleepTimer = createSleepTimer();
+  private sleepHandle: number | undefined;
   private restored = false;
   /** Position to apply once metadata for a restored track arrives. */
   private pendingSeek: number | null = null;
@@ -291,6 +297,7 @@ class PlayerStore {
     const track = this.snap.current;
     if (!track) return;
     const token = ++this.loadToken;
+    const pauseGeneration = this.pauseGeneration;
     this.set({ loading: true, error: "", position: this.pendingSeek ?? 0, duration: track.duration || 0 });
     this.playId = newId();
     this.listenReported = false;
@@ -303,6 +310,8 @@ class PlayerStore {
       return;
     }
     if (token !== this.loadToken) return;
+    this.expireSleepTimer();
+    autoplay = autoplay && pauseGeneration === this.pauseGeneration;
     this.audio.src = src;
     this.audio.load();
     this.pushSmtc(autoplay ? "playing" : "paused");
@@ -399,7 +408,36 @@ class PlayerStore {
   }
 
   pause() {
+    this.pauseGeneration++;
     this.audio.pause();
+  }
+
+  startSleepTimer(minutes: SleepMinutes) {
+    this.sleepTimer.start(minutes, Date.now());
+    this.set({ sleepDeadline: this.sleepTimer.deadline() });
+    this.scheduleSleepCheck();
+  }
+
+  cancelSleepTimer() {
+    this.sleepTimer.cancel();
+    window.clearTimeout(this.sleepHandle);
+    this.set({ sleepDeadline: null });
+  }
+
+  private expireSleepTimer() {
+    if (!this.sleepTimer.expire(Date.now())) return false;
+    this.cancelSleepTimer();
+    this.pause();
+    return true;
+  }
+
+  private scheduleSleepCheck() {
+    window.clearTimeout(this.sleepHandle);
+    const deadline = this.sleepTimer.deadline();
+    if (deadline === null) return;
+    this.sleepHandle = window.setTimeout(() => {
+      if (!this.expireSleepTimer()) this.scheduleSleepCheck();
+    }, Math.max(0, deadline - Date.now()));
   }
 
   toggle() {
@@ -519,6 +557,12 @@ class PlayerStore {
   }
 
   private onEnded() {
+    if (this.expireSleepTimer()) {
+      this.set({ playing: false });
+      this.pushNowPlaying("stopped");
+      this.pushSmtc("paused");
+      return;
+    }
     const { cursor, order, repeat } = this.snap;
     if (repeat === "one") {
       this.audio.currentTime = 0;
